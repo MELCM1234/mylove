@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un corazón de Navidad</title>
+<meta name="claude:search" content="Tarjeta navideña interactiva con un corazón de partículas que gira, nieve, música y una carta que se abre. Se arrastra para girar la escena.">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050205;color:#fff4e0;font-family:system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+h1{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:12px;right:12px;margin:0;text-align:center;font:600 clamp(30px,7vw,54px) 'Dancing Script',cursive;text-shadow:0 0 18px #e8476a;pointer-events:none}
+button{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));font:600 16px system-ui;border:0;border-radius:30px;padding:13px 20px;cursor:pointer;background:#f3c969;color:#3b0d18}
+#abrir{right:16px}#musica{left:16px}
+dialog{max-width:min(85vw,420px);border:0;border-radius:6px;padding:28px;background:#fff4e0;color:#4a1220;font:600 25px/1.45 'Dancing Script',cursive;text-align:center}
+dialog::backdrop{background:#000a}
+dialog button{position:static;margin-top:16px}
+#editar{top:auto;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+#panel{font:15px system-ui;text-align:left;width:320px}#panel input,#panel textarea{box-sizing:border-box;width:100%;margin:4px 0 12px;font:inherit}
+#panel button{margin-right:6px}[hidden]{display:none!important}
+#carta{box-sizing:border-box;width:min(90vw,460px);max-width:none;padding:16px;border-radius:26px;background:repeating-linear-gradient(45deg,#e8284c 0 16px,#fff 16px 32px,#1f9d63 32px 48px,#fff 48px 64px);box-shadow:0 0 40px #ffd23f}
+#carta::backdrop{background:#02081f99}
+.papel{position:relative;border-radius:16px;border:4px dashed #f3b632;padding:56px 24px 24px;background:radial-gradient(circle at 15% 25%,#ffd6e3 0 34px,#0000 35px),radial-gradient(circle at 88% 72%,#cdeeff 0 46px,#0000 47px),radial-gradient(circle at 80% 18%,#d9f7d6 0 28px,#0000 29px),#fffaf0;color:#7a1238}
+.adorno{display:flex;justify-content:space-around;font-size:30px}.adorno.arriba{position:absolute;top:10px;left:8px;right:8px}
+#texto{margin:12px 0;font-size:28px}
+#carta button{background:linear-gradient(90deg,#e8284c,#ff7a3d);color:#fff}
+#inicio{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#000;text-align:center;padding:20px;cursor:pointer;transition:opacity 1s}
+#inicio.fuera{opacity:0;pointer-events:none}
+#inicio b{font:600 clamp(44px,11vw,104px) 'Dancing Script',cursive;color:#fff;text-shadow:0 0 12px #ff2d6f,0 0 34px #ff2d6f,0 0 70px #ff2d6f}
+#inicio i{font-style:normal;font-size:84px;animation:late 1s infinite}
+#inicio button{position:static}
+@keyframes late{50%{transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){#inicio i{animation:none}}
+#abrir{right:auto;left:50%;translate:-50% 0;width:120px;height:80px;padding:0;border-radius:10px;background:#d81f45;box-shadow:0 0 26px #ff5577;overflow:hidden;animation:salta 1.6s infinite}
+#abrir::before{content:"";position:absolute;inset:0;background:#b3143a;clip-path:polygon(0 0,100% 0,50% 62%)}
+#abrir span{position:absolute;left:44px;top:34px;width:32px;height:32px;border-radius:50%;background:#f3c969}
+#abrir span::after{content:"❤️";font-size:17px;line-height:32px}
+@keyframes salta{50%{transform:translateY(-9px)}}
+#editar{left:auto;right:16px;transform:none;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+#musica{bottom:calc(84px + env(safe-area-inset-bottom,0px));padding:10px 14px}
+#carta{margin:auto auto 16px;max-height:92vh}
+#carta[open]{animation:sale .7s ease-out}
+@keyframes sale{from{opacity:0;transform:translateY(60%) scale(.2)}}
+@media(prefers-reduced-motion:reduce){#abrir,#carta[open]{animation:none}}
+#carta{width:min(92vw,620px);padding:0;border:2px solid #d9a93a;border-radius:14px;background:#fffaf3;box-shadow:0 20px 60px #000}
+#carta .papel{border:0;border-radius:0;padding:36px 30px;min-height:min(70vh,560px);background:#fffaf3;text-align:left;color:#1d3b2a}
+#carta h2{margin:0 0 18px;font-size:40px;color:#9c0f12}
+#carta #texto{font-size:25px;line-height:1.7;white-space:pre-line}
+.firma{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;color:#c0392b;font-size:32px;text-align:right}.firma img{width:180px}
+#carta form{text-align:center}
+h1#titulo{top:calc(40px + env(safe-area-inset-top,0px));font:400 clamp(44px,8vw,92px)/1.25 'Great Vibes','Dancing Script',cursive;text-shadow:none;background:linear-gradient(100deg,#b8860b 20%,#ffe9a3 35%,#fffdf0 45%,#f3c14b 55%,#b8860b 75%,#ffe9a3);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px #000) drop-shadow(0 0 16px #ffb73a99);animation:destello 5s linear infinite}
+h1#titulo::after{content:"✦ ─────  ❦  ───── ✦";display:block;font:18px/1.4 serif;white-space:pre;color:#f6d37a}
+@keyframes destello{to{background-position:-250% 0}}
+@media(prefers-reduced-motion:reduce){h1#titulo{animation:none}}
+@media(max-width:520px){#editar{bottom:calc(112px + env(safe-area-inset-bottom,0px));padding:10px 14px}#musica{bottom:calc(112px + env(safe-area-inset-bottom,0px))}#carta .papel{padding:26px 20px}#carta #texto{font-size:21px}.firma img{width:130px}}
+</style></head><body>
+<div id="inicio"><i>❤️</i><b>Te amo mucho, amor</b><button>Abrir mi regalo 🎁</button></div>
+<canvas id="c"></canvas>
+<h1 id="titulo"></h1>
+<button id="musica">Poner música</button>
+<button id="abrir" aria-label="Abrir carta"><span></span></button>
+<dialog id="carta"><div class="papel"><h2>Querido amor</h2><div id="texto"></div><div class="firma"><img id="pareja" alt="Dos pingüinos enamorados"><p>Para ti,<br>con todo mi amor</p></div><form method="dialog"><button>Cerrar</button></form></div></dialog>
+<button id="editar">Personalizar</button>
+<dialog id="panel">Título<input id="eTitulo">Mensaje de la carta<textarea id="eCarta" rows="4"></textarea>
+Fotos (hasta 8)<input id="eFotos" type="file" accept="image/*" multiple>Tu canción<input id="eMusica" type="file" accept="audio/*">
+<button id="ver">Ver cambios</button><button id="guardar">Guardar tarjeta</button></dialog>
+<script id="datos" type="application/json">{}</script>
+<script>
+const copia=document.documentElement.cloneNode(true);
+const D=JSON.parse(datos.textContent);
+// ===== PERSONALIZA AQUÍ =====
+const TITULO = D.titulo || "Feliz Navidad, mi amor";
+const CARTA = D.carta || "Feliz Navidad mi hermoso chico Quiero que decirte que eres una personita especial para mí, gracias por esos bonitos momentos que pasamos juntos 💞🥰 te extraño mucho mi amorcito lindo, en esta navidad quiero desearte toda la felicidad del mundo 💞🫂☃️  te mando una abrazo muy fuerte. Gracias por ser parte de mi vida 🌲💞🫂  TE AMO MUCHO MUCHOOO  MI NIÑO HERMOSO";
+const FRASES=["❤️ Contigo todo es mejor","❄️ Tu abrazo es mi lugar favorito","⭐ Eres mi estrella de Navidad","🎁 Mi regalo eres tú","🎄 Que no falte tu risa","❤️ Mi corazón late por ti","⭐ Pide un deseo conmigo","❄️ Contigo hasta el frío abriga","🎁 Gracias por este año","🎄 Feliz Navidad, mi amor"];
+const FOTOS = D.fotos || [];
+// ============================
+titulo.textContent=TITULO; texto.textContent=CARTA;
+const g=c.getContext('2d'),R=Math.random,T=Math.PI*2,P=[];
+function add(x,y,z,col,s,txt,img){P.push({x,y,z,col,s,txt,img})}
+for(let i=0;i<1100;i++){const t=R()*T,k=.82+R()*.18;
+ add(16*Math.sin(t)**3*k*7,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*k*7-60,(R()-.5)*40,R()<.8?'#ff4d70':'#ffc2cf',2)}
+for(let i=0;i<1400;i++){const u=R(),a=u*9+(i%3)*T/3,r=20+u*260;
+ add(Math.cos(a)*r+R()*14,110+R()*8,Math.sin(a)*r+R()*14,['#f3c969','#ff7b8e','#7fd6a4'][i%3],1.8)}
+// frases con brillo
+function lienzo(w,h){const k=document.createElement('canvas');k.width=w;k.height=h;return[k,k.getContext('2d')]}
+const letreros=FRASES.map((f,i)=>{const[k,x]=lienzo(520,60);x.font="34px 'Dancing Script',cursive";x.textAlign='center';x.textBaseline='middle';x.shadowColor=['#ff3b63','#2fe08a','#ffc23c'][i%3];x.shadowBlur=14;x.fillStyle='#fff6ee';x.fillText(f,260,30);x.fillText(f,260,30);return k});
+// pareja de pingüinos (diseño propio)
+const[pin,q]=lienzo(220,170);
+function ovalo(x,y,a,b,col){q.fillStyle=col;q.beginPath();q.ellipse(x,y,a,b,0,0,7);q.fill()}
+q.shadowColor='#ff6680';q.shadowBlur=12;
+[[65,1],[155,-1]].forEach(([x,d])=>{ovalo(x,105,45,55,'#31476b');ovalo(x+d*7,117,31,40,'#fff');ovalo(x+d*2,86,6,8,'#111');ovalo(x+d*24,86,6,8,'#111');ovalo(x+d*16,100,11,6,'#ffb02e');ovalo(x,158,26,7,'#ffb02e');
+ q.fillStyle='#e8284c';q.beginPath();q.moveTo(x-34,66);q.quadraticCurveTo(x,5,x-d*42,30);q.lineTo(x+34,66);q.fill();ovalo(x,65,37,8,'#fff');ovalo(x-d*42,31,9,9,'#fff');ovalo(x,133,36,7,'#e8284c')});
+q.font='30px system-ui';q.fillText('❤️',92,42);
+function flota(spr,s,n,rmin,rmax){for(let i=0;i<n;i++){const a=i*2.4+R(),r=rmin+R()*(rmax-rmin);P.push({x:Math.cos(a)*r,y:(i+R())/n*460-240,z:Math.sin(a)*r,s:s*(.7+R()*.6),spr:spr.length?spr[i%spr.length]:spr})}}
+flota(letreros,26,38,180,430);flota(pin,40,12,210,400);
+// cintas de luz
+['#ff3b63','#ffffff','#ffd23f','#2fe08a','#ff8fc0'].forEach((col,k)=>{for(let i=0;i<650;i++){const u=i/650,a=u*5+k*T/5,r=10+u*340;add(Math.cos(a)*r+(R()-.5)*22*u,105+u*40+(R()-.5)*10,Math.sin(a)*r+(R()-.5)*22*u,col,R()*2+1)}});
+// corazón denso y anillos
+for(let i=0;i<1600;i++){const t=R()*T,k=(.93+R()*.09)*6.6;add(16*Math.sin(t)**3*k,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*k-45,(R()-.5)*26,i%5?'#ff2f5e':'#ffd0da',2.4)}
+for(let i=0;i<500;i++){const a=R()*T,r=i%2?150:190;add(Math.cos(a)*r,-5,Math.sin(a)*r,'#c9304f',1.5)}
+for(let i=0;i<500;i++)add(R()*900-450,R()*600-300,R()*900-450,'#fff',R()*1.6)
+function ponerFotos(){for(let i=P.length;i--;)if(P[i].img)P.splice(i,1);
+ FOTOS.forEach((src,i)=>{const m=new Image();m.src=src;for(let j=0;j<3;j++){const a=(i+j/3)*T/FOTOS.length+j,r=200+j*90;add(Math.cos(a)*r,[25,-160,170][j],Math.sin(a)*r,0,j?62:105,0,m)}})}
+ponerFotos();
+// árbol 3D en espiral
+for(let i=0;i<700;i++){const u=i/700,a=u*50,r=u*85;add(Math.cos(a)*r,-55+u*160,Math.sin(a)*r,i%12?'#4fd18b':'#f3c969',i%12?2:4)}
+// regalos en 3D (cubos de puntos)
+[[-120,'#ff4d70'],[125,'#f3c969'],[20,'#8ecbff']].forEach(([gx,col],n)=>{for(let i=0;i<260;i++){const q=[R()-.5,R()-.5,R()-.5];q[i%3]=i%2?.5:-.5;add(gx+q[0]*34,92+q[1]*34,(n-1)*95+q[2]*34,col,1.8)}});
+const nieve=Array.from({length:160},()=>[R(),R(),R()*2+.5]);
+let W,H,ang=0,arrastre=null;
+function talla(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+onresize=talla;talla();
+c.onpointerdown=e=>{arrastre=e.clientX;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(arrastre!==null){ang+=(e.clientX-arrastre)*.008;arrastre=e.clientX}};
+c.onpointerup=c.onpointercancel=()=>arrastre=null;
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function dibuja(t){
+ g.globalAlpha=1;g.globalCompositeOperation='source-over';const cielo=g.createLinearGradient(0,0,W,H);cielo.addColorStop(0,'#000');cielo.addColorStop(.5,'#000');cielo.addColorStop(1,'#000');g.fillStyle=cielo;g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='lighter';
+ [['#ff2d6f',.5,.45],['#ffb020',.5,.75]].forEach(([col,x,y],i)=>{const cx=W*x+Math.sin(t/2500+i*2)*60,cy=H*y,R0=Math.max(W,H)*.38,l=g.createRadialGradient(cx,cy,0,cx,cy,R0);l.addColorStop(0,col+'33');l.addColorStop(1,col+'00');g.fillStyle=l;g.fillRect(0,0,W,H)});
+ // fuegos artificiales
+ for(let k=0;k<4;k++){const v=(t/1800+k/4)%1,ciclo=Math.floor(t/1800+k/4),cx=W*((ciclo*.37+k*.29)%1),cy=H*(.12+(ciclo*.23+k*.17)%.45);g.globalAlpha=1-v;g.fillStyle=`hsl(${(ciclo*67+k*90)%360} 100% 65%)`;for(let i=0;i<36;i++){const a=i*T/36,d=(i%2?110:70)*Math.sqrt(v);g.beginPath();g.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d+v*v*30,2.5,0,T);g.fill()}}
+ g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ if(arrastre===null&&!quieto)ang+=.004;
+ const co=Math.cos(ang),si=Math.sin(ang),E=Math.min(W/420,H/520),latido=quieto?1:1+.04*Math.sin(t/220);
+ P.map(p=>{const h=p.y<60&&!p.txt&&!p.img?latido:1,x=p.x*h,z=p.z*h,rz=x*si+z*co,f=900/(900+rz);
+  return{p,f,x:W/2+(x*co-z*si)*f*E,y:H/2+(p.y*h+rz*.28)*f*E}}).sort((a,b)=>a.f-b.f).forEach(({p,f,x,y})=>{
+  const s=p.s*f*(p.spr||p.img?Math.min(E,1.4):E);g.globalCompositeOperation=p.img||p.spr?'source-over':'lighter';g.globalAlpha=Math.min(1,f*f*.8);g.fillStyle=p.col||'#fff';
+  if(p.spr){const w=s*p.spr.width/p.spr.height;g.drawImage(p.spr,x-w/2,y-s/2,w,s)}
+  else if(p.img){if(p.img.complete&&p.img.naturalWidth){const m=p.img,l=Math.min(m.naturalWidth,m.naturalHeight);const w=s*Math.max(.25,Math.abs(Math.cos(Math.atan2(p.z,p.x)+ang-Math.PI/2)));g.fillStyle="#f3c969";g.fillRect(x-w/2-3,y-s/2-3,w+6,s+6);g.drawImage(m,(m.naturalWidth-l)/2,(m.naturalHeight-l)/2,l,l,x-w/2,y-s/2,w,s)}}
+  else if(p.txt){g.font=`${s}px system-ui`;g.textAlign='center';g.fillText(p.txt,x,y)}
+  else g.fillRect(x,y,s,s)});
+ g.globalCompositeOperation='source-over';g.globalAlpha=.9;
+ nieve.forEach(n=>{if(!quieto)n[1]=(n[1]+n[2]*.0007)%1;g.fillStyle=['#fff','#ffd23f','#ff6fae','#5ff0c0','#7cc4ff'][Math.floor(n[0]*50)%5];g.beginPath();g.arc(n[0]*W,n[1]*H,n[2]*1.3,0,T);g.fill()});
+ g.globalAlpha=1;for(let i=0,n=Math.ceil(W/34);i<=n;i++){const x=i*34,y=6+Math.abs(Math.sin(i*.55))*16,col=['#ff3b4e','#ffd23f','#2fe08a','#3fa9ff','#ff6fd8'][i%5];g.shadowColor=col;g.shadowBlur=(Math.floor(t/400)+i)%3?18:4;g.fillStyle=col;g.beginPath();g.ellipse(x,y,6,9,0,0,T);g.fill()}g.shadowBlur=0;
+ requestAnimationFrame(dibuja)}
+requestAnimationFrame(dibuja);
+abrir.onclick=()=>carta.showModal();
+// Jingle Bells (dominio público) sintetizada
+let audio,reloj;
+const N={C:262,D:294,E:330,F:349,G:392},MEL="E1 E1 E2 E1 E1 E2 E1 G1 C1 D1 E4 F1 F1 F1 F1 F1 E1 E1 E1 E1 D1 D1 E1 D2 G2".split(' ');
+function toca(){let t=audio.currentTime+.05;MEL.forEach(n=>{const d=n[1]*.24,o=audio.createOscillator(),v=audio.createGain();o.type='triangle';o.frequency.value=N[n[0]]*2;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+d);t+=d});reloj=setTimeout(toca,(t-audio.currentTime+.5)*1000)}
+// 🎵 TU MÚSICA: escribe aquí el nombre de tu archivo, por ejemplo "cancion.mp3"
+const MI_MUSICA = "the-reason.mp3";
+let cancion=D.musica||MI_MUSICA,pista;
+musica.onclick=()=>{if(cancion){if(pista){pista.pause();pista=null;musica.textContent='Poner música'}else{pista=new Audio(cancion);pista.loop=true;pista.play();musica.textContent='Quitar música'}return}if(audio){clearTimeout(reloj);audio.close();audio=null;musica.textContent='Poner música'}else{audio=new(window.AudioContext||window.webkitAudioContext)();toca();musica.textContent='Quitar música'}};
+
+editar.hidden=!!D.final;
+editar.onclick=()=>{eTitulo.value=titulo.textContent;eCarta.value=texto.textContent;panel.showModal()};
+const leer=f=>new Promise(ok=>{const l=new FileReader();l.onload=()=>ok(l.result);l.readAsDataURL(f)});
+async function reducir(f){const m=new Image();m.src=await leer(f);await m.decode();const k=Math.min(1,600/Math.max(m.width,m.height)),x=document.createElement('canvas');x.width=m.width*k;x.height=m.height*k;x.getContext('2d').drawImage(m,0,0,x.width,x.height);return x.toDataURL('image/jpeg',.82)}
+eFotos.onchange=async()=>{try{const n=await Promise.all([...eFotos.files].slice(0,8).map(reducir));FOTOS.splice(0,FOTOS.length,...n);ponerFotos()}catch{alert('No pude leer una foto. Usa JPG o PNG.')}};
+eMusica.onchange=async()=>{if(eMusica.files[0]){if(pista||audio)musica.click();cancion=await leer(eMusica.files[0])}};
+function aplicar(){titulo.textContent=eTitulo.value;texto.textContent=eCarta.value}
+ver.onclick=()=>{aplicar();panel.close()};
+guardar.onclick=()=>{aplicar();const k=copia.cloneNode(true);k.querySelector('#datos').textContent=JSON.stringify({titulo:eTitulo.value,carta:eCarta.value,fotos:FOTOS,musica:cancion,final:true}).replace(/</g,'\\u003c');
+const e=document.createElement('a');e.href=URL.createObjectURL(new Blob(['<!doctype html>'+k.outerHTML],{type:'text/html'}));e.download='mi-tarjeta-navidad.html';e.click();panel.close()};
+inicio.onclick=()=>{if(inicio.classList.contains('fuera'))return;inicio.classList.add('fuera');inicio.inert=true;if(!pista&&!audio)musica.click()};
+// papel con dibujos navideños
+{const[k,x]=lienzo(300,300),rosa='#ffc2c9',verde='#c5e6d5';x.lineCap='round';x.lineWidth=5;
+const en=(px,py,col,f)=>{x.save();x.translate(px,py);x.fillStyle=x.strokeStyle=col;x.beginPath();f();x.restore()};
+const arbol=()=>{[0,18,36].forEach(y=>{x.moveTo(0,y-30);x.lineTo(22+y/4,y);x.lineTo(-22-y/4,y)});x.fill()};
+const copo=()=>{for(let i=0;i<6;i++){x.rotate(Math.PI/3);x.moveTo(0,0);x.lineTo(0,28);x.moveTo(-8,25);x.lineTo(0,17);x.lineTo(8,25)}x.stroke()};
+const estrella=()=>{for(let i=0;i<10;i++){const a=i*Math.PI/5,d=i%2?7:16;x.lineTo(Math.sin(a)*d,-Math.cos(a)*d)}x.closePath();x.stroke()};
+const baston=()=>{x.lineWidth=11;x.moveTo(0,35);x.lineTo(0,-15);x.arc(13,-15,13,Math.PI,0);x.stroke();x.setLineDash([7,9]);x.strokeStyle='#fff';x.stroke()};
+en(55,60,rosa,arbol);en(205,45,verde,copo);en(140,150,verde,arbol);en(60,220,rosa,copo);en(250,150,rosa,baston);en(140,40,rosa,estrella);en(215,245,rosa,estrella);
+en(265,265,verde,()=>{x.arc(0,0,20,0,7);x.fill()});en(145,255,rosa,()=>{x.arc(0,0,11,0,7);x.fill()});
+document.querySelector('#carta .papel').style.backgroundImage=`linear-gradient(#fffaf399,#fffaf399),url(${k.toDataURL()})`;
+pareja.src=pin.toDataURL()}
+</script></body></html>
